@@ -50,3 +50,12 @@ jobs:
           run_pass due
           run_pass errors
           echo "Done."
+
+      - name: FBA delivery check for Mumbai pincodes
+        run: |
+          for i in 1 2 3; do
+            out="$(curl -sS -m 330 -H "Authorization: Bearer $CRON_SECRET" "$DEALLENS_URL/api/cron/fba-pincode")" || out=''
+            echo "[fba $i] $out"
+            [ "$(echo "$out" | jq -r '.remaining // 1' 2>/dev/null)" = "0" ] && break
+            sleep 20
+          done
